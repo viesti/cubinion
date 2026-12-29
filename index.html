@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0f17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Cubinion · Pybricks Diff Drive</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="controller" id="controller">
+      <!-- Left Motor Slider (Port C) -->
+      <section class="slider-panel slider-panel-left" aria-label="Left motor Port C">
+        <div class="slider-header">
+          <div class="port-meta">
+            <span class="port-badge">C</span>
+            <span class="port-label">LEFT</span>
+          </div>
+          <output class="motor-readout" id="leftReadout" for="leftSlider">0%</output>
+        </div>
+
+        <div
+          class="slider-track"
+          id="leftSlider"
+          role="slider"
+          tabindex="0"
+          aria-label="Left motor Port C throttle"
+          aria-orientation="vertical"
+          aria-valuemin="-100"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="slider-rail">
+            <div class="slider-ticks" aria-hidden="true">
+              <span class="tick tick-major" style="top: 0%"></span>
+              <span class="tick" style="top: 12.5%"></span>
+              <span class="tick tick-mid" style="top: 25%"></span>
+              <span class="tick" style="top: 37.5%"></span>
+              <span class="tick tick-zero" style="top: 50%"></span>
+              <span class="tick" style="top: 62.5%"></span>
+              <span class="tick tick-mid" style="top: 75%"></span>
+              <span class="tick" style="top: 87.5%"></span>
+              <span class="tick tick-major" style="top: 100%"></span>
+            </div>
+            <div class="slider-fill"></div>
+            <div class="slider-thumb" aria-hidden="true">
+              <span class="thumb-grip"></span>
+              <span class="thumb-grip"></span>
+              <span class="thumb-grip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-footer">
+          <span class="dir-hint dir-rev">REV</span>
+          <span class="dir-hint dir-fwd">FWD</span>
+        </div>
+      </section>
+
+      <!-- Center / Top Telemetry & Controls -->
+      <section class="center-panel" aria-label="Hub controls and telemetry">
+        <header class="brand-bar">
+          <div class="brand-title">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" fill="#131a26" stroke="#22d3ee" stroke-width="1.8" />
+              <rect x="6" y="7" width="3.5" height="10" rx="1.5" fill="#10b981" />
+              <rect x="14.5" y="7" width="3.5" height="10" rx="1.5" fill="#22d3ee" />
+              <circle cx="12" cy="12" r="1.4" fill="#f8fafc" />
+            </svg>
+            <div>
+              <h1>Cubinion</h1>
+              <p class="subtitle">Robot Inventor · C &amp; A</p>
+            </div>
+          </div>
+
+          <div class="status-pill" id="statusPill" data-state="disconnected" role="status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span class="status-text" id="statusText">Disconnected</span>
+          </div>
+        </header>
+
+        <div class="progress-strip" id="progressStrip" hidden>
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="control-actions">
+          <button type="button" class="btn btn-primary" id="connectBtn">
+            <span class="btn-label" id="connectBtnLabel">Connect Hub</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="programBtn" disabled>
+            Run Hub
+          </button>
+          <button type="button" class="btn btn-ghost" id="settingsBtn" aria-label="Open settings and hub program">
+            Setup
+          </button>
+        </div>
+
+        <p class="hint-banner" id="hintBanner">
+          Demo Mode — connect a Pybricks Hub via Chrome or Bluefy to auto-upload &amp; drive live.
+        </p>
+
+        <div class="rover-panel">
+          <svg class="rover-svg" viewBox="0 0 180 140" role="img" aria-label="Differential drive rover visualizer">
+            <defs>
+              <linearGradient id="chassisGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+            </defs>
+
+            <!-- Subtle guide ring -->
+            <circle cx="90" cy="70" r="54" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4" />
+
+            <!-- Axle -->
+            <line x1="48" y1="70" x2="132" y2="70" stroke="#334155" stroke-width="5" stroke-linecap="round" />
+
+            <!-- Chassis -->
+            <rect x="60" y="34" width="60" height="72" rx="14" fill="url(#chassisGrad)" stroke="#334155" stroke-width="2" />
+            <circle cx="90" cy="44" r="3" fill="#22d3ee" opacity="0.85" />
+            <text x="90" y="74" text-anchor="middle" fill="#64748b" font-size="9" font-family="ui-monospace, monospace" font-weight="700">HUB</text>
+
+            <!-- Left Wheel (Port C) -->
+            <rect x="34" y="42" width="18" height="56" rx="6" fill="#0f172a" stroke="#475569" stroke-width="2" />
+            <rect id="wheelBarLeft" x="37" y="70" width="12" height="0" rx="3" fill="#10b981" />
+            <text x="43" y="112" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" font-weight="700">C</text>
+
+            <!-- Right Wheel (Port A) -->
+            <rect x="128" y="42" width="18" height="56" rx="6" fill="#0f172a" stroke="#475569" stroke-width="2" />
+            <rect id="wheelBarRight" x="131" y="70" width="12" height="0" rx="3" fill="#22d3ee" />
+            <text x="137" y="112" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace" font-weight="700">A</text>
+
+            <!-- Dynamic Heading / Motion Arrow -->
+            <g id="vectorGroup">
+              <line id="vectorLine" x1="90" y1="70" x2="90" y2="70" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
+              <circle id="vectorDot" cx="90" cy="70" r="4" fill="#475569" />
+            </g>
+          </svg>
+
+          <div class="vector-stats">
+            <span id="statMode">DC %</span>
+            <span class="stat-sep">·</span>
+            <span id="statMax">MAX 100%</span>
+            <span class="stat-sep">·</span>
+            <span id="statCmd">D0,0</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-estop" id="estopBtn">
+          <span>E-STOP</span>
+        </button>
+      </section>
+
+      <!-- Right Motor Slider (Port A) -->
+      <section class="slider-panel slider-panel-right" aria-label="Right motor Port A">
+        <div class="slider-header">
+          <div class="port-meta">
+            <span class="port-badge port-badge-right">A</span>
+            <span class="port-label">RIGHT</span>
+          </div>
+          <output class="motor-readout" id="rightReadout" for="rightSlider">0%</output>
+        </div>
+
+        <div
+          class="slider-track"
+          id="rightSlider"
+          role="slider"
+          tabindex="0"
+          aria-label="Right motor Port A throttle"
+          aria-orientation="vertical"
+          aria-valuemin="-100"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="slider-rail">
+            <div class="slider-ticks" aria-hidden="true">
+              <span class="tick tick-major" style="top: 0%"></span>
+              <span class="tick" style="top: 12.5%"></span>
+              <span class="tick tick-mid" style="top: 25%"></span>
+              <span class="tick" style="top: 37.5%"></span>
+              <span class="tick tick-zero" style="top: 50%"></span>
+              <span class="tick" style="top: 62.5%"></span>
+              <span class="tick tick-mid" style="top: 75%"></span>
+              <span class="tick" style="top: 87.5%"></span>
+              <span class="tick tick-major" style="top: 100%"></span>
+            </div>
+            <div class="slider-fill"></div>
+            <div class="slider-thumb" aria-hidden="true">
+              <span class="thumb-grip"></span>
+              <span class="thumb-grip"></span>
+              <span class="thumb-grip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-footer">
+          <span class="dir-hint dir-rev">REV</span>
+          <span class="dir-hint dir-fwd">FWD</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings & Hub Program Modal -->
+    <div class="modal-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="modalTitle">Setup &amp; Hub Program</h2>
+          <button type="button" class="btn-icon" id="closeModalBtn" aria-label="Close modal">✕</button>
+        </div>
+
+        <div class="modal-tabs" role="tablist">
+          <button type="button" class="tab-btn is-active" id="tabDriveBtn" role="tab" aria-selected="true" aria-controls="tabDrivePanel">
+            Drive Settings
+          </button>
+          <button type="button" class="tab-btn" id="tabHubBtn" role="tab" aria-selected="false" aria-controls="tabHubPanel">
+            Hub Program &amp; Log
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Drive Settings Tab -->
+          <div class="tab-panel" id="tabDrivePanel" role="tabpanel">
+            <label class="setting-row">
+              <span>
+                <strong>Auto-upload &amp; run on connect</strong>
+                <small>Compile &amp; send <code>drive.py</code> to hub via BLE</small>
+              </span>
+              <input type="checkbox" id="optAutoUpload" checked />
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <strong>Spring return to zero</strong>
+                <small>Release thumb to brake automatically</small>
+              </span>
+              <input type="checkbox" id="optSpringReturn" checked />
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <strong>Invert Left Motor (Port C)</strong>
+                <small>Flip direction if left side drives backward</small>
+              </span>
+              <input type="checkbox" id="optInvertLeft" />
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <strong>Invert Right Motor (Port A)</strong>
+                <small>Flip direction if right side drives backward</small>
+              </span>
+              <input type="checkbox" id="optInvertRight" />
+            </label>
+
+            <label class="setting-block">
+              <div class="setting-label-row">
+                <strong>Max Power</strong>
+                <output id="optMaxPowerOut">100%</output>
+              </div>
+              <input type="range" id="optMaxPower" min="30" max="100" step="5" value="100" />
+            </label>
+
+            <label class="setting-block">
+              <div class="setting-label-row">
+                <strong>Center Deadzone</strong>
+                <output id="optDeadzoneOut">6%</output>
+              </div>
+              <input type="range" id="optDeadzone" min="0" max="15" step="1" value="6" />
+            </label>
+
+            <div class="setting-block">
+              <strong class="block-label">Control Mode</strong>
+              <div class="segmented" role="group" aria-label="Control mode">
+                <button type="button" class="seg-btn is-active" id="modeDcBtn" data-mode="0">Power (DC %)</button>
+                <button type="button" class="seg-btn" id="modeSpeedBtn" data-mode="1">Speed (deg/s)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hub Program & Log Tab -->
+          <div class="tab-panel" id="tabHubPanel" role="tabpanel" hidden>
+            <div class="upload-card">
+              <div class="upload-card-top">
+                <div>
+                  <strong>Embedded Hub Program</strong>
+                  <p class="muted" id="uploadStatusLabel">Auto-compiled with @pybricks/mpy-cross-v6 when connecting.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="manualUploadBtn" disabled>
+                  Upload &amp; Run
+                </button>
+              </div>
+              <div class="modal-progress" id="modalProgressWrap" hidden>
+                <div class="modal-progress-bar" id="modalProgressBar"></div>
+              </div>
+            </div>
+
+            <div class="code-toolbar">
+              <span class="code-title">hub/drive.py</span>
+              <div class="code-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="copyCodeBtn">Copy Code</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadCodeBtn">Download</button>
+              </div>
+            </div>
+            <pre class="code-viewer" id="hubCodeViewer">Loading hub/drive.py...</pre>
+
+            <p class="setup-note">
+              Manual fallback: paste <code>hub/drive.py</code> into
+              <a href="https://code.pybricks.com/" target="_blank" rel="noopener noreferrer">code.pybricks.com</a>,
+              run it on your Robot Inventor Hub, then connect here. On iOS, open this page in the
+              <strong>Bluefy</strong> browser (Safari does not support Web Bluetooth).
+            </p>
+
+            <div class="log-header">
+              <strong>Hub Log</strong>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearLogBtn">Clear</button>
+            </div>
+            <pre class="hub-log" id="hubLog">Waiting for hub connection…</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

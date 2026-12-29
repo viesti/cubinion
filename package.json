@@ -1,0 +1,10 @@
+{
+  "name": "cubinion",
+  "version": "1.0.0",
+  "description": "Mobile-first Pybricks differential-drive controller for LEGO Robot Inventor Hub (Ports A & C) with auto-uploaded hub program.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/protocol.test.js"
+  }
+}
