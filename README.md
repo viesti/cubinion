@@ -4,6 +4,8 @@ Mobile-first Web Bluetooth controller for a **LEGO MINDSTORMS Robot Inventor Hub
 
 When you connect to the hub, the page automatically compiles the embedded MicroPython script (`hub/drive.py`) into ABI v6 `.mpy` bytecode using `@pybricks/mpy-cross-v6` (the same compiler used by [code.pybricks.com](https://code.pybricks.com/)), uploads it directly over Bluetooth Low Energy, and starts it on the hub.
 
+<img width="1512" height="864" alt="image" src="https://github.com/user-attachments/assets/f813abce-3c4a-4013-bbbd-e8fa40420ab8" />
+
 ## Hardware Setup
 
 - **Hub:** LEGO MINDSTORMS Robot Inventor Hub (with Pybricks firmware installed via [code.pybricks.com](https://code.pybricks.com/)).
