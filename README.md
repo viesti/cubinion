@@ -6,6 +6,8 @@ When you connect to the hub, the page automatically compiles the embedded MicroP
 
 <img width="1512" height="864" alt="image" src="https://github.com/user-attachments/assets/f813abce-3c4a-4013-bbbd-e8fa40420ab8" />
 
+<img width="3072" height="4080" alt="robot" src="https://github.com/user-attachments/assets/d1da91ff-b3ee-4090-b7ae-bbb46cf4cbd0" />
+
 ## Hardware Setup
 
 - **Hub:** LEGO MINDSTORMS Robot Inventor Hub (with Pybricks firmware installed via [code.pybricks.com](https://code.pybricks.com/)).
